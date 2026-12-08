@@ -54,6 +54,8 @@ h3{font-size:13px;font-weight:600;color:var(--mute)}
 .nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff;font-weight:600}
 .nav a[aria-current=page]::before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--lima)}
 .nav svg{width:18px;height:18px;flex:none}
+.nav .externo .ext{margin-left:auto;display:flex}
+.nav .externo .ext svg{width:13px;height:13px;opacity:.6}
 .enlaces{padding:10px 12px;display:grid;gap:2px}
 .enlaces h3{color:rgba(255,255,255,.6);font-size:12px;font-weight:600;margin:4px 6px 4px}
 .enlaces a{color:rgba(255,255,255,.85);font-size:13px;padding:5px 6px;border-radius:5px;display:flex;align-items:center;gap:8px}

@@ -29,7 +29,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
           <aside className="side">
             <a className="marca" href="/casos"><b>TESI</b><small>San Isidro · Mesa QA</small></a>
             {proyecto && <div className="proy"><small>Trámite en prueba</small><b>{proyecto.nombre}</b></div>}
-            <Tabs />
+            <Tabs dashboardUrl={process.env.DASHBOARD_URL || undefined} />
             {enlaces.length > 0 && (
               <div className="enlaces">
                 <h3>Del proyecto</h3>

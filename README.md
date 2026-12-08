@@ -57,6 +57,7 @@ Levanta la app en `http://localhost:3000` y la sincronización con Trello. Por s
 | --- | --- |
 | `TRELLO_API_KEY`, `TRELLO_TOKEN` | Crear cards y leer listas. La cuenta que genera el token tiene que ser **miembro del tablero** (hoy falta para SSPU-V3). Se generan en https://trello.com/power-ups/admin. |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | Cuenta de servicio de Google Cloud con las APIs de Drive y Sheets habilitadas. Compartí con su email la carpeta de evidencias y la hoja QA_TESI_Datos como Editor. |
+| `DASHBOARD_URL` | Dirección del dashboard de QA. Si está, aparece "Dashboard" en el menú y "Abrir dashboard" en Resumen. |
 | `QA_TESI_DATOS_SHEET_ID` | ID de la hoja que lee Looker Studio. Creala con las pestañas Proyectos, Casos, Ejecuciones y Observaciones. |
 | `PROYECTO_*` | Datos del proyecto inicial que carga `npm run seed`. |
 

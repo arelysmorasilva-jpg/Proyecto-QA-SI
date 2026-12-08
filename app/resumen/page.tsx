@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { proyectoActual } from "@/lib/proyecto";
 import Link from "next/link";
 import { PASOS_TESI } from "@/lib/tesi";
+import { IcoDashboard } from "../Iconos";
 import { agrupar, porcentajes, pct, type Fila } from "@/lib/resumen";
 
 type Props = { searchParams: Promise<{ p?: string }> };
@@ -59,6 +60,7 @@ export default async function Resumen({ searchParams }: Props) {
           <h1>Resumen</h1>
           <p>{proyecto.nombre} · aprobado = Validado / (Total − Pendiente − N/A), la misma fórmula de la planilla</p>
         </div>
+        {process.env.DASHBOARD_URL && <a className="btn pri" href={process.env.DASHBOARD_URL} target="_blank" rel="noreferrer"><IcoDashboard />Abrir dashboard</a>}
       </div>
       <div className="kpis">
         <div className="card kpi"><span>Ejecutado</span><b>{pct(ejecutado)}</b><small>{total.total - total.Pendiente} de {total.total} casos</small><div className="barra"><i style={{ width: `${ejecutado * 100}%` }} /></div></div>
