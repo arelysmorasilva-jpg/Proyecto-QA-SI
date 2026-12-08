@@ -7,6 +7,7 @@ Aplicación local de QA para los proyectos TESI. Reemplaza la planilla de Drive 
 - **Retests**: al validar o marcar como fallida una observación que estaba en Revisión se suma un retest y se guarda la fecha, igual que en la planilla.
 - **Identidad TESI y tema**: colores y tipografía de TESI San Isidro, enlaces al ambiente QA, backoffice, Trello, planilla y evidencias, y botón de modo claro u oscuro que se recuerda en el navegador.
 - **Casos de prueba**: se marca el resultado con un clic, con trámite, ejecutor y evidencia. Cada ejecución queda guardada (los retests no pisan el resultado anterior).
+- **Reporte QA**: bugs, mejoras y requerimientos con su card de Trello. Cada reporte lleva la funcionalidad afectada, tipo, criticidad, causa, caso vinculado, descripción, evidencia y observaciones QA. Se cargan con "Nuevo reporte" o desde un caso con "Reportar bug o propuesta de mejora" (el mismo formulario); los casos marcados como Falló que todavía no tienen reporte aparecen arriba para reportarlos.
 - **Observaciones**: N° automático, card de Trello creada con la plantilla de QA y link guardado.
 - **Trello**: cada 5 minutos se lee la lista de cada card. El ESTADO DEV sale de esa lista (ver `config/trello.ts`) y, cuando la card llega a una lista "Listo", la observación pasa a **Revision** para el retest. Desarrollo trabaja solo en Trello.
 - **Looker Studio**: la app reescribe la hoja de Google **QA_TESI_Datos** (pestañas Proyectos, Casos, Ejecuciones, Observaciones), que es la fuente del dashboard.

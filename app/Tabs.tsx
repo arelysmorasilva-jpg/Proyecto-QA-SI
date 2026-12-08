@@ -6,7 +6,7 @@ import { IcoCasos, IcoDashboard, IcoEnlace, IcoMas, IcoObs, IcoResumen } from ".
 const TABS = [
   { href: "/casos", label: "Casos de prueba", icono: <IcoCasos /> },
   { href: "/casos/nuevo", label: "Nuevo caso", icono: <IcoMas /> },
-  { href: "/observaciones", label: "Observaciones", icono: <IcoObs /> },
+  { href: "/observaciones", label: "Reporte QA", icono: <IcoObs /> },
   { href: "/resumen", label: "Resumen", icono: <IcoResumen /> },
 ];
 

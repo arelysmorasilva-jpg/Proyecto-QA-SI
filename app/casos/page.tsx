@@ -6,6 +6,7 @@ import { PASOS_TESI, etiquetaPaso } from "@/lib/tesi";
 import { IcoBuscar, IcoEditar, IcoMas } from "../Iconos";
 import { FormResultado } from "./FormResultado";
 import { FormReporte } from "./FormReporte";
+import { funcionalidadesSugeridas } from "@/lib/reportes";
 
 type Props = { searchParams: Promise<{ p?: string; estado?: string; q?: string; id?: string; paso?: string }> };
 
@@ -42,6 +43,8 @@ export default async function Casos({ searchParams }: Props) {
         },
       })
     : null;
+
+  const funcionalidades = sel ? await funcionalidadesSugeridas(proyecto.id) : [];
 
   const url = (extra: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
@@ -134,15 +137,17 @@ export default async function Casos({ searchParams }: Props) {
             </div>
 
             <div className="det-sec">
-              <h3>Observaciones del caso</h3>
-              {sel.observaciones.length === 0 && <span className="kv">Sin observaciones vinculadas.</span>}
+              <h3>Reportar bug o propuesta de mejora</h3>
+              {sel.observaciones.length === 0 && <span className="kv">Sin reportes vinculados. Lo que reportes acá se sigue desde <Link href="/observaciones">Reporte QA</Link>.</span>}
               {sel.observaciones.map((o) => (
                 <div key={o.id} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                  <b>N° {o.numero}</b><span className={claseSello(o.estadoQA)}>{o.estadoQA}</span>
+                  <Link href="/observaciones"><b>Reporte N° {o.numero}</b></Link><span className="kv">{o.tipoReporte}{o.funcionalidad ? ` · ${o.funcionalidad}` : ""}</span><span className={claseSello(o.estadoQA)}>{o.estadoQA}</span>
                   {o.ticket?.url && <a href={o.ticket.url} target="_blank">Trello {o.ticket.numero}</a>}
                 </div>
               ))}
-              <FormReporte key={`b${sel.id}`} proyectoId={proyecto.id} casoId={sel.id} abierto={sel.estadoQA === "Falló" && sel.observaciones.length === 0}
+              <FormReporte key={`b${sel.id}-${sel.estadoQA}`} proyectoId={proyecto.id} caso={{ id: sel.id, codigo: sel.codigo, titulo: sel.titulo }}
+                plegable abierto={sel.estadoQA === "Falló" && sel.observaciones.length === 0}
+                funcionalidades={funcionalidades} funcionalidadSugerida={sel.paso ? etiquetaPaso(sel.paso) : ""}
                 sugerencia={sel.ejecuciones[0]?.resultado ?? ""} />
             </div>
 

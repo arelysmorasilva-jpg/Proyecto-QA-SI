@@ -64,8 +64,9 @@ model Observacion {
   proyecto        Proyecto    @relation(fields: [proyectoId], references: [id])
   proyectoId      Int
   numero          Int         // N° de la tabla de observaciones
+  funcionalidad   String?     // funcionalidad afectada
   descripcion     String
-  tipoReporte     String      // Bug, Propuesta de mejora
+  tipoReporte     String      // Bug, Mejora, Requerimiento
   causa           String?     // Funcional, Redacción, Estilos
   criticidad      String      // CRITICA, ALTA, MEDIA, BAJA
   estadoQA        String      @default("Pendiente")

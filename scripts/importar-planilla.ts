@@ -4,7 +4,7 @@
 // Se puede correr varias veces: actualiza por ID de caso y por N° de observación.
 import ExcelJS from "exceljs";
 import { prisma } from "@/lib/db";
-import { normalizarEstado, PRIORIDADES } from "@/lib/estados";
+import { normalizarEstado, normalizarTipo, PRIORIDADES } from "@/lib/estados";
 import { inferirPaso } from "@/lib/tesi";
 
 type Celda = ExcelJS.CellValue;
@@ -112,7 +112,7 @@ async function main() {
     const descripcion = texto(get(fila, O.desc));
     if (numero && descripcion) {
       const criticidad = texto(get(fila, O.crit)).toUpperCase() || "MEDIA";
-      const tipoReporte = texto(get(fila, O.tipo)) || "Bug";
+      const tipoReporte = normalizarTipo(texto(get(fila, O.tipo)));
       if (!texto(get(fila, O.crit))) avisos.push(`Observación N° ${numero}: sin criticidad, se cargó MEDIA.`);
       const datos = {
         descripcion, criticidad, tipoReporte,

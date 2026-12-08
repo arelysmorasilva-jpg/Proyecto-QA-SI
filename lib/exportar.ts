@@ -29,9 +29,9 @@ export async function exportarDatos(): Promise<string> {
     ...ejecuciones.map((e) => [e.caso.proyecto.nombre, e.caso.codigo, e.estado, e.tramite ?? "", e.ejecutor, fecha(e.fecha)]),
   ]);
   await escribirPestana(sheet, "Observaciones", [
-    ["Proyecto", "N°", "Tipo de reporte", "Causa", "Criticidad", "Estado QA", "Estado DEV", "Fecha de reporte", "Fecha de corrección", "Ticket Trello", "Lista Trello", "Caso", "Descripción"],
+    ["Proyecto", "N°", "Funcionalidad", "Tipo de reporte", "Causa", "Criticidad", "Estado QA", "Estado DEV", "Fecha de reporte", "Fecha de corrección", "Ticket Trello", "Lista Trello", "Caso", "Descripción"],
     ...observaciones.map((o) => [
-      o.proyecto.nombre, o.numero, o.tipoReporte, o.causa ?? "", o.criticidad, o.estadoQA, o.estadoDev,
+      o.proyecto.nombre, o.numero, o.funcionalidad ?? "", o.tipoReporte, o.causa ?? "", o.criticidad, o.estadoQA, o.estadoDev,
       fecha(o.fechaReporte), fecha(o.fechaCorreccion), o.ticket?.numero ?? "", o.ticket?.listaActual ?? "", o.caso?.codigo ?? "", o.descripcion,
     ]),
   ]);

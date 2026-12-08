@@ -1,3 +1,4 @@
+import { tipoEnCard } from "./estados";
 // Cliente mínimo de la API de Trello. Las claves salen de .env.
 import { estadoDevDeLista } from "@/config/trello";
 
@@ -53,13 +54,14 @@ export async function estadoDeCards(board: string) {
 
 /** Título y descripción con las reglas de las cards de QA TESI. */
 export function plantillaCard(o: {
-  numero: number; tipoReporte: string; causa?: string | null; criticidad: string; estadoDev: string;
+  numero: number; funcionalidad?: string | null; tipoReporte: string; causa?: string | null; criticidad: string; estadoDev: string;
   descripcion: string; obsQA?: string | null; linkEvidencia?: string | null; proyecto: string; casoCodigo?: string | null;
 }) {
   const resumen = o.descripcion.split(/[.\n]/)[0].trim().slice(0, 90);
-  const titulo = `[${o.tipoReporte} #${o.numero}] ${resumen}`;
+  const titulo = `[${tipoEnCard(o.tipoReporte)} #${o.numero}] ${resumen}`;
   const lineas = [
-    `Tipo de reporte: ${o.tipoReporte}`,
+    ...(o.funcionalidad ? [`Funcionalidad: ${o.funcionalidad}`] : []),
+    `Tipo de reporte: ${tipoEnCard(o.tipoReporte)}`,
     `Causa: ${o.causa ?? ""}`,
     `Criticidad: ${o.criticidad}`,
     `Estado DEV: ${o.estadoDev}`,

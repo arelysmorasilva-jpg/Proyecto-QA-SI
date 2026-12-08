@@ -54,12 +54,14 @@ export async function registrarResultado(_: Resultado | null, f: FormData): Prom
 export async function reportarObservacion(_: Resultado | null, f: FormData): Promise<Resultado> {
   const proyectoId = Number(f.get("proyectoId"));
   const casoId = f.get("casoId") ? Number(f.get("casoId")) : null;
+  const funcionalidad = texto(f, "funcionalidad");
   const descripcion = texto(f, "descripcion");
   const tipoReporte = texto(f, "tipoReporte");
   const criticidad = texto(f, "criticidad");
   const causa = texto(f, "causa");
-  if (!descripcion) return { ok: false, mensaje: "Escribí la descripción de la observación." };
-  if (!(TIPOS_REPORTE as readonly string[]).includes(tipoReporte)) return { ok: false, mensaje: "Elegí el tipo de reporte." };
+  if (!funcionalidad) return { ok: false, mensaje: "Escribí la funcionalidad afectada." };
+  if (!descripcion) return { ok: false, mensaje: "Escribí la descripción del reporte." };
+  if (!(TIPOS_REPORTE as readonly string[]).includes(tipoReporte)) return { ok: false, mensaje: "Elegí si es bug, mejora o requerimiento." };
   if (!(CRITICIDADES as readonly string[]).includes(criticidad)) return { ok: false, mensaje: "Elegí la criticidad." };
   if (causa && !(CAUSAS as readonly string[]).includes(causa)) return { ok: false, mensaje: "Elegí una causa de la lista." };
 
@@ -73,14 +75,14 @@ export async function reportarObservacion(_: Resultado | null, f: FormData): Pro
   const linkEvidencia = texto(f, "linkEvidencia") || null;
 
   const obs = await prisma.observacion.create({
-    data: { proyectoId, numero, descripcion, tipoReporte, causa: causa || null, criticidad, estadoQA: "Falló", obsQA, linkEvidencia, casoId },
+    data: { proyectoId, numero, funcionalidad, descripcion, tipoReporte, causa: causa || null, criticidad, estadoQA: "Falló", obsQA, linkEvidencia, casoId },
   });
 
-  let mensaje = `Observación N° ${numero} creada.`;
+  let mensaje = `Reporte N° ${numero} creado${caso ? ` y vinculado al caso ${caso.codigo}` : ""}.`;
   if (trelloConfigurado() && proyecto.trelloBoard) {
     try {
       const { titulo, descripcion: desc } = plantillaCard({
-        numero, tipoReporte, causa, criticidad, estadoDev: obs.estadoDev, descripcion, obsQA, linkEvidencia,
+        numero, funcionalidad, tipoReporte, causa, criticidad, estadoDev: obs.estadoDev, descripcion, obsQA, linkEvidencia,
         proyecto: proyecto.nombre, casoCodigo: caso?.codigo,
       });
       const card = await crearCard(proyecto.trelloBoard, proyecto.trelloListaQA, titulo, desc);

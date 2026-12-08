@@ -112,6 +112,20 @@ label{display:block;font-size:13px;font-weight:500;color:var(--ink-2);margin-bot
 .res-btns .btn.v{color:var(--ok)}.res-btns .btn.v:hover{background:var(--ok-bg);border-color:var(--ok)}
 .res-btns .btn.f{color:var(--err)}.res-btns .btn.f:hover{background:var(--err-bg);border-color:var(--err)}
 .res-btns .btn.b{color:var(--warn)}.res-btns .btn.b:hover{background:var(--warn-bg);border-color:var(--warn)}
+.form-reporte{display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--subtle)}
+.card.pad .form-reporte{border:0;padding:0;background:none}
+.sin-reporte{margin-bottom:16px;border-left:3px solid var(--err)}
+.sin-reporte summary{cursor:pointer;list-style:none}
+.sin-reporte summary::-webkit-details-marker{display:none}
+.sin-reporte summary h2::before{content:"▸";display:inline-block;margin-right:8px;color:var(--mute);transition:transform .15s}
+.sin-reporte[open] summary h2::before{transform:rotate(90deg)}
+.sin-reporte summary h2 em{font-style:normal;font-size:12px;font-weight:700;background:var(--err-bg);color:var(--err);border-radius:999px;padding:1px 8px;margin-left:6px}
+.sin-reporte:not([open]) summary{border-bottom:0}
+.sin-reporte ul{list-style:none;margin:0;padding:4px 16px 12px;display:grid}
+.sin-reporte li{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.sin-reporte li:first-child{border-top:0}
+.sin-reporte .t{font-size:13.5px;color:var(--ink-2)}
+td.func{min-width:160px;font-size:13px;font-weight:600;color:var(--ink-2)}
 .aviso{font-size:13px;padding:10px 12px;border-radius:var(--radius);background:var(--ok-bg);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 25%,transparent)}
 .aviso.err{background:var(--err-bg);color:var(--err);border-color:color-mix(in srgb,var(--err) 25%,transparent)}
 

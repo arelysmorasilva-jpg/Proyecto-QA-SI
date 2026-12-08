@@ -12,7 +12,7 @@ import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-tesi" });
 
-export const metadata: Metadata = { title: "Mesa QA · TESI San Isidro", description: "Casos, observaciones y Trello de QA TESI San Isidro" };
+export const metadata: Metadata = { title: "Mesa QA · TESI San Isidro", description: "Casos de prueba, reportes QA y Trello de QA TESI San Isidro" };
 
 // Aplica el tema guardado antes de pintar, para que no parpadee.
 const temaInicial = `try{var t=localStorage.getItem("mesaqa-tema");if(t)document.documentElement.dataset.theme=t}catch(e){}`;

@@ -66,7 +66,7 @@ export default async function Resumen({ searchParams }: Props) {
         <div className="card kpi"><span>Ejecutado</span><b>{pct(ejecutado)}</b><small>{total.total - total.Pendiente} de {total.total} casos</small><div className="barra"><i style={{ width: `${ejecutado * 100}%` }} /></div></div>
         <div className="card kpi"><span>Aprobado</span><b>{pct(aprobado)}</b><small>{total.Validado} validados sobre lo ejecutable</small><div className="barra"><i style={{ width: `${aprobado * 100}%`, background: "var(--ok)" }} /></div></div>
         <div className="card kpi"><span>Casos fallidos</span><b style={{ color: "var(--err)" }}>{total["Falló"]}</b><small>{total.Bloqueado} bloqueados · {total.Pendiente} pendientes</small></div>
-        <div className="card kpi"><span>Observaciones abiertas</span><b>{nAbiertas}</b><small>{orden.filter((c) => abiertas.some((a) => a.criticidad === c)).map((c) => `${abiertas.find((a) => a.criticidad === c)!._count} ${c.toLowerCase()}`).join(" · ") || "Ninguna"}</small></div>
+        <div className="card kpi"><span>Reportes QA abiertos</span><b>{nAbiertas}</b><small>{orden.filter((c) => abiertas.some((a) => a.criticidad === c)).map((c) => `${abiertas.find((a) => a.criticidad === c)!._count} ${c.toLowerCase()}`).join(" · ") || "Ninguna"}</small></div>
       </div>
       <section className="card" style={{ marginBottom: 16 }} aria-labelledby="avance-paso">
         <div className="card-cab"><h2 id="avance-paso">Avance por paso del trámite</h2>{sinPaso > 0 && <Link className="kv" href="/casos?paso=ninguno">{sinPaso} casos sin paso asignado</Link>}</div>

@@ -4,7 +4,11 @@ export const ESTADOS_QA = ["Pendiente", "Validado", "Falló", "Bloqueado", "N/A"
 export const ESTADOS_EJECUCION = ["Validado", "Falló", "Bloqueado", "N/A"] as const;
 export const ESTADOS_DEV = ["Pendiente", "En desarrollo", "Listo", "Validado"] as const;
 export const CRITICIDADES = ["CRITICA", "ALTA", "MEDIA", "BAJA"] as const;
-export const TIPOS_REPORTE = ["Bug", "Propuesta de mejora"] as const;
+export const TIPOS_REPORTE = ["Bug", "Mejora", "Requerimiento"] as const;
+/** Nombre del tipo en el título de la card: las mejoras siguen saliendo como "Propuesta de mejora". */
+export const tipoEnCard = (t: string) => (t === "Mejora" ? "Propuesta de mejora" : t);
+/** Lleva los textos de la planilla a Bug, Mejora o Requerimiento. */
+export const normalizarTipo = (t: string) => (/mejora/i.test(t) ? "Mejora" : /requer/i.test(t) ? "Requerimiento" : "Bug");
 export const CAUSAS = ["Funcional", "Redacción", "Estilos"] as const;
 export const PRIORIDADES = ["Alta", "Media", "Baja"] as const;
 export const TIPOS_CASO = ["Positivo", "Negativo", "Subsanación"] as const;
