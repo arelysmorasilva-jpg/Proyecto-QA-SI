@@ -2,6 +2,7 @@
 
 Aplicación local de QA para los proyectos TESI. Reemplaza la planilla de Drive de cada proyecto:
 
+- **Nuevo caso**: alta y edición manual de casos de prueba, con el próximo ID de cada serie sugerido y validación de campos obligatorios.
 - **Casos E2E**: se marca el resultado con un clic, con trámite, ejecutor y evidencia. Cada ejecución queda guardada (los retests no pisan el resultado anterior).
 - **Observaciones**: N° automático, card de Trello creada con la plantilla de QA y link guardado.
 - **Trello**: cada 5 minutos se lee la lista de cada card. El ESTADO DEV sale de esa lista (ver `config/trello.ts`) y, cuando la card llega a una lista "Listo", la observación pasa a **Revision** para el retest. Desarrollo trabaja solo en Trello.
@@ -82,4 +83,3 @@ scripts/        importador de planillas y carga inicial
 
 - Aviso de cards parecidas antes de crear una nueva (evitar duplicados).
 - Selector de proyecto en la barra superior cuando haya más de uno.
-- Alta y edición de casos desde la app.

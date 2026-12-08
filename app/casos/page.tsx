@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { proyectoActual } from "@/lib/proyecto";
-import { claseSello } from "@/lib/estados";
+import { claseSello, clasePrioridad, partirPasos } from "@/lib/estados";
+import { IcoBuscar, IcoEditar, IcoMas } from "../Iconos";
 import { FormResultado } from "./FormResultado";
 import { FormReporte } from "./FormReporte";
 
 type Props = { searchParams: Promise<{ p?: string; estado?: string; q?: string; id?: string }> };
 
-const FILTROS = ["Todos", "Pendiente", "Falló", "Revision", "Bloqueado", "Validado"];
+const FILTROS = ["Todos", "Pendiente", "Falló", "Revision", "Bloqueado", "Validado", "N/A"];
 
 export default async function Casos({ searchParams }: Props) {
   const sp = await searchParams;
@@ -16,93 +17,152 @@ export default async function Casos({ searchParams }: Props) {
 
   const estado = sp.estado && sp.estado !== "Todos" ? sp.estado : undefined;
   const q = sp.q?.trim() ?? "";
-  const casos = await prisma.caso.findMany({
-    where: {
-      proyectoId: proyecto.id,
-      ...(estado ? { estadoQA: estado } : {}),
-      ...(q ? { OR: [{ codigo: { contains: q } }, { titulo: { contains: q } }] } : {}),
-    },
-    orderBy: { id: "asc" },
-  });
-  const total = await prisma.caso.count({ where: { proyectoId: proyecto.id } });
+  const [casos, conteo] = await Promise.all([
+    prisma.caso.findMany({
+      where: {
+        proyectoId: proyecto.id,
+        ...(estado ? { estadoQA: estado } : {}),
+        ...(q ? { OR: [{ codigo: { contains: q } }, { titulo: { contains: q } }] } : {}),
+      },
+      orderBy: { id: "asc" },
+    }),
+    prisma.caso.groupBy({ by: ["estadoQA"], where: { proyectoId: proyecto.id }, _count: true }),
+  ]);
+  const cuenta = (f: string) => (f === "Todos" ? conteo.reduce((s, c) => s + c._count, 0) : conteo.find((c) => c.estadoQA === f)?._count ?? 0);
+
   const selId = Number(sp.id) || casos[0]?.id;
   const sel = selId
     ? await prisma.caso.findUnique({
         where: { id: selId },
-        include: { ejecuciones: { orderBy: { fecha: "desc" }, take: 5, include: { evidencias: true } } },
+        include: {
+          ejecuciones: { orderBy: { fecha: "desc" }, take: 6, include: { evidencias: true } },
+          observaciones: { include: { ticket: true }, orderBy: { numero: "desc" } },
+        },
       })
     : null;
 
   const url = (extra: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
-    const v = { p: sp.p, estado: sp.estado, q: sp.q, ...extra };
-    for (const [k, val] of Object.entries(v)) if (val) u.set(k, val);
+    for (const [k, v] of Object.entries({ p: sp.p, estado: sp.estado, q: sp.q, ...extra })) if (v) u.set(k, v);
     return `/casos?${u}`;
   };
 
   return (
-    <div className="casos">
-      <section className="panel lista" aria-label="Casos">
-        <div className="filtros">
-          <h1 style={{ marginRight: "auto" }}>{proyecto.nombre} <span className="kv">{total} casos</span></h1>
-          <form action="/casos" style={{ flexBasis: "100%" }}>
+    <>
+      <div className="cab">
+        <div>
+          <h1>Casos E2E</h1>
+          <p>{proyecto.nombre} · {cuenta("Todos")} casos</p>
+        </div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <form action="/casos" className="buscar" role="search">
             {sp.p && <input type="hidden" name="p" value={sp.p} />}
             {sp.estado && <input type="hidden" name="estado" value={sp.estado} />}
+            <IcoBuscar />
             <input type="search" name="q" defaultValue={q} placeholder="Buscar por ID o título" aria-label="Buscar casos" />
           </form>
-          {FILTROS.map((f) => (
-            <Link key={f} className="chip" href={url({ estado: f === "Todos" ? undefined : f, id: undefined })} aria-current={(sp.estado ?? "Todos") === f}>{f}</Link>
-          ))}
+          <Link className="btn pri" href="/casos/nuevo"><IcoMas />Nuevo caso</Link>
         </div>
-        {casos.length === 0 && <p className="vacio">Ningún caso coincide. Probá con otro estado o buscá por ID.</p>}
-        {casos.map((c) => (
-          <Link key={c.id} className="fila" href={url({ id: String(c.id) })} aria-current={c.id === sel?.id}>
-            <b>{c.codigo}</b>
-            <span>{c.titulo}<small>{c.personeria} · {c.tipo} · {c.prioridad}</small></span>
-            <span className={claseSello(c.estadoQA)}>{c.estadoQA}</span>
-          </Link>
-        ))}
-      </section>
+      </div>
 
-      {sel && (
-        <section className="panel det" aria-label="Detalle del caso">
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "start" }}>
-            <div>
-              <div className="kv">{sel.codigo} · {sel.personeria} · {sel.tipo} · prioridad {sel.prioridad}{sel.rol ? ` · ${sel.rol}` : ""}</div>
-              <h2>{sel.titulo}</h2>
-            </div>
-            <span className={claseSello(sel.estadoQA) + " big"}>{sel.estadoQA}</span>
+      <div className="casos">
+        <section className="card" aria-label="Lista de casos">
+          <div className="card-cab">
+            <nav className="seg" aria-label="Filtrar por estado">
+              {FILTROS.map((f) => (
+                <Link key={f} href={url({ estado: f === "Todos" ? undefined : f, id: undefined })} aria-current={(sp.estado ?? "Todos") === f}>
+                  {f}<em>{cuenta(f)}</em>
+                </Link>
+              ))}
+            </nav>
           </div>
-          {sel.precondiciones && <div className="kv"><b>Precondiciones:</b> {sel.precondiciones}</div>}
-          {sel.pasos && <div className="exp">{sel.pasos}</div>}
-          {sel.esperado && <div className="exp"><b>Esperado:</b> {sel.esperado}</div>}
-          <FormResultado key={`r${sel.id}`} casoId={sel.id} prefijo={proyecto.prefijoTramite} usuario={process.env.QA_USUARIO_DEFAULT ?? ""} />
-          <FormReporte key={`b${sel.id}`} proyectoId={proyecto.id} casoId={sel.id} abierto={sel.estadoQA === "Falló"}
-            sugerencia={sel.ejecuciones[0]?.resultado ?? ""} />
-          {sel.ejecuciones.length > 0 && (
-            <div>
-              <h3>Últimas ejecuciones</h3>
-              <ul style={{ paddingLeft: 18, margin: "6px 0 0", fontSize: 14 }}>
-                {sel.ejecuciones.map((e) => (
-                  <li key={e.id}>
-                    {e.fecha.toLocaleDateString("es-AR")} · {e.estado} · {e.ejecutor}{e.tramite ? ` · ${e.tramite}` : ""}
-                    {e.evidencias.map((ev) => ev.url ? <> · <a key={ev.id} href={ev.url} target="_blank">{ev.nombre}</a></> : <span key={ev.id}> · {ev.nombre}</span>)}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <div className="tabla-cab"><span>ID</span><span>Caso</span><span>Prioridad</span><span>Estado QA</span></div>
+          <div className="filas">
+            {casos.length === 0 && <p className="vacio">Ningún caso coincide con el filtro. Probá con otro estado o buscá por ID.</p>}
+            {casos.map((c) => (
+              <Link key={c.id} className="fila" href={url({ id: String(c.id) })} aria-current={c.id === sel?.id}>
+                <span className="id">{c.codigo}</span>
+                <span className="t">{c.titulo}<small>{c.personeria} · {c.tipo}</small></span>
+                <span className={clasePrioridad(c.prioridad)}>{c.prioridad}</span>
+                <span><span className={claseSello(c.estadoQA)}>{c.estadoQA}</span></span>
+              </Link>
+            ))}
+          </div>
         </section>
-      )}
-    </div>
+
+        {sel && (
+          <section className="card det" aria-label="Detalle del caso">
+            <div className="det-cab">
+              <div className="meta">
+                <span className="kv">{sel.codigo}</span>
+                <span className={claseSello(sel.estadoQA) + " lg"}>{sel.estadoQA}</span>
+                <Link className="btn sm" href={`/casos/${sel.id}/editar`} style={{ marginLeft: "auto" }}><IcoEditar />Editar</Link>
+              </div>
+              <h2>{sel.titulo}</h2>
+              <dl className="dl">
+                <dt>Personería</dt><dd>{sel.personeria}</dd>
+                <dt>Tipo</dt><dd>{sel.tipo}</dd>
+                <dt>Prioridad</dt><dd><span className={clasePrioridad(sel.prioridad)}>{sel.prioridad}</span></dd>
+                {sel.rol && <><dt>Rol</dt><dd>{sel.rol}</dd></>}
+                {sel.precondiciones && <><dt>Precondiciones</dt><dd>{sel.precondiciones}</dd></>}
+                {sel.datosPrueba && <><dt>Datos de prueba</dt><dd>{sel.datosPrueba}</dd></>}
+              </dl>
+            </div>
+
+            {(sel.pasos || sel.esperado) && (
+              <div className="det-sec">
+                {sel.pasos && <><h3>Pasos</h3><ol className="pasos">{partirPasos(sel.pasos).map((p, i) => <li key={i}>{p}</li>)}</ol></>}
+                {sel.esperado && <><h3>Resultado esperado</h3><div className="esperado">{sel.esperado}</div></>}
+              </div>
+            )}
+
+            <div className="det-sec">
+              <h3>Registrar ejecución</h3>
+              <FormResultado key={`r${sel.id}`} casoId={sel.id} prefijo={proyecto.prefijoTramite} usuario={process.env.QA_USUARIO_DEFAULT ?? ""} />
+            </div>
+
+            <div className="det-sec">
+              <h3>Observaciones del caso</h3>
+              {sel.observaciones.length === 0 && <span className="kv">Sin observaciones vinculadas.</span>}
+              {sel.observaciones.map((o) => (
+                <div key={o.id} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                  <b>N° {o.numero}</b><span className={claseSello(o.estadoQA)}>{o.estadoQA}</span>
+                  {o.ticket?.url && <a href={o.ticket.url} target="_blank">Trello {o.ticket.numero}</a>}
+                </div>
+              ))}
+              <FormReporte key={`b${sel.id}`} proyectoId={proyecto.id} casoId={sel.id} abierto={sel.estadoQA === "Falló" && sel.observaciones.length === 0}
+                sugerencia={sel.ejecuciones[0]?.resultado ?? ""} />
+            </div>
+
+            {sel.ejecuciones.length > 0 && (
+              <div className="det-sec">
+                <h3>Historial</h3>
+                <ul className="historial">
+                  {sel.ejecuciones.map((e) => (
+                    <li key={e.id}>
+                      <span className={claseSello(e.estado)}>{e.estado}</span>
+                      <span>
+                        {e.ejecutor}{e.tramite ? ` · ${e.tramite}` : ""}
+                        <span className="kv"> · {e.fecha.toLocaleDateString("es-AR")}</span>
+                        {e.evidencias.map((ev) => (ev.url ? <a key={ev.id} href={ev.url} target="_blank"> · {ev.nombre}</a> : <span key={ev.id} className="kv"> · {ev.nombre}</span>))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+        )}
+      </div>
+    </>
   );
 }
 
 function SinProyecto() {
   return (
-    <div className="panel vacio">
-      <h1>Todavía no hay proyectos cargados</h1>
-      <p>Completá el proyecto en <code>.env</code> y ejecutá <code>npm run seed</code>, después importá la planilla con <code>npm run importar -- importar/planilla.xlsx</code>.</p>
+    <div className="card vacio">
+      <h2>Todavía no hay proyectos cargados</h2>
+      <p>Completá el proyecto en <code>.env</code>, ejecutá <code>npm run seed</code> y después importá la planilla con <code>npm run importar -- importar/planilla.xlsx</code>.</p>
     </div>
   );
 }

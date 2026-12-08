@@ -1,16 +1,17 @@
 "use client";
 import { useState, useTransition } from "react";
 import { sincronizarAhora } from "./acciones";
+import { IcoSync } from "./Iconos";
 
 export function SyncBoton() {
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; texto: string } | null>(null);
   const [pendiente, start] = useTransition();
   return (
-    <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-      {msg && <span className="kv" role="status">{msg}</span>}
-      <button disabled={pendiente} onClick={() => start(async () => setMsg((await sincronizarAhora()).mensaje))}>
-        {pendiente ? "Sincronizando…" : "Sincronizar Trello"}
+    <>
+      <button className="btn sm" disabled={pendiente} onClick={() => start(async () => { const r = await sincronizarAhora(); setMsg({ ok: r.ok, texto: r.mensaje }); })}>
+        <IcoSync />{pendiente ? "Sincronizando…" : "Sincronizar Trello"}
       </button>
-    </span>
+      {msg && <span className="kv" role="status" style={msg.ok ? undefined : { color: "var(--err)" }}>{msg.texto}</span>}
+    </>
   );
 }

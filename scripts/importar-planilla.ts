@@ -114,7 +114,8 @@ async function main() {
       if (!texto(get(fila, O.crit))) avisos.push(`Observación N° ${numero}: sin criticidad, se cargó MEDIA.`);
       const datos = {
         descripcion, criticidad, tipoReporte,
-        estadoQA: normalizarEstado(texto(get(fila, O.eqa))),
+        // Como en los casos: si ESTADO QA está vacío, el estado está cargado en ESTADO DEV.
+        estadoQA: normalizarEstado(texto(get(fila, O.eqa)) || texto(get(fila, O.edev))),
         estadoDev: texto(get(fila, O.edev)) || "Pendiente",
         fechaReporte: fecha(get(fila, O.frep)) ?? new Date(),
         fechaCorreccion: fecha(get(fila, O.fcor)),

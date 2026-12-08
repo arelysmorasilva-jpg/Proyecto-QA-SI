@@ -5,54 +5,61 @@ import { agrupar, porcentajes, pct, type Fila } from "@/lib/resumen";
 type Props = { searchParams: Promise<{ p?: string }> };
 
 const SEGMENTOS: { k: keyof Fila; color: string }[] = [
-  { k: "Validado", color: "var(--grn)" },
-  { k: "Falló", color: "var(--red)" },
-  { k: "Bloqueado", color: "var(--och)" },
-  { k: "Revision", color: "var(--ind)" },
-  { k: "N/A", color: "var(--mute)" },
-  { k: "Pendiente", color: "var(--line)" },
+  { k: "Validado", color: "var(--ok)" },
+  { k: "Falló", color: "var(--err)" },
+  { k: "Bloqueado", color: "var(--warn)" },
+  { k: "Revision", color: "var(--info)" },
+  { k: "N/A", color: "var(--gray)" },
+  { k: "Pendiente", color: "var(--line-strong)" },
 ];
 
 export default async function Resumen({ searchParams }: Props) {
   const proyecto = await proyectoActual((await searchParams).p);
-  if (!proyecto) return <p className="panel vacio">Todavía no hay proyectos cargados.</p>;
+  if (!proyecto) return <div className="card vacio"><h2>Todavía no hay proyectos cargados</h2></div>;
   const casos = await prisma.caso.findMany({ where: { proyectoId: proyecto.id }, select: { estadoQA: true, personeria: true, tipo: true, prioridad: true } });
-  const abiertas = await prisma.observacion.groupBy({ by: ["criticidad"], where: { proyectoId: proyecto.id, estadoDev: { not: "Validado" }, estadoQA: { notIn: ["Validado", "N/A"] } }, _count: true });
+  const abiertas = await prisma.observacion.groupBy({ by: ["criticidad"], where: { proyectoId: proyecto.id, estadoQA: { notIn: ["Validado", "N/A"] } }, _count: true });
 
   const [total] = agrupar(casos, () => "Total");
-  if (!total) return <p className="panel vacio">El proyecto no tiene casos. Importá la planilla con <code>npm run importar</code>.</p>;
+  if (!total) return <div className="card vacio"><h2>El proyecto no tiene casos</h2><p>Importá la planilla con <code>npm run importar</code> o cargalos desde Nuevo caso.</p></div>;
   const { ejecutado, aprobado } = porcentajes(total);
   const nAbiertas = abiertas.reduce((s, a) => s + a._count, 0);
+  const orden = ["CRITICA", "ALTA", "MEDIA", "BAJA"];
 
   const bloque = (titulo: string, filas: Fila[]) => (
-    <div className="grupo">
-      <h3 style={{ marginBottom: 10 }}>{titulo}</h3>
-      {filas.map((f) => (
-        <div className="stk" key={f.grupo}>
-          <span>{f.grupo}</span>
-          <span className="bars">{SEGMENTOS.map((s) => <i key={s.k} title={`${s.k}: ${f[s.k]}`} style={{ width: `${((f[s.k] as number) / f.total) * 100}%`, background: s.color }} />)}</span>
-          <span className="n">{f.total}</span>
-        </div>
-      ))}
-    </div>
+    <section className="card">
+      <div className="card-cab"><h2>{titulo}</h2></div>
+      <div className="pad">
+        {filas.map((f) => (
+          <div className="stk" key={f.grupo}>
+            <span>{f.grupo}</span>
+            <span className="bars">{SEGMENTOS.map((s) => <i key={s.k} title={`${s.k}: ${f[s.k]}`} style={{ width: `${((f[s.k] as number) / f.total) * 100}%`, background: s.color }} />)}</span>
+            <span className="n">{f.total}</span>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 
   return (
-    <section className="panel">
-      <div className="filtros"><h1>Resumen · {proyecto.nombre}</h1></div>
+    <>
+      <div className="cab">
+        <div>
+          <h1>Resumen</h1>
+          <p>{proyecto.nombre} · aprobado = Validado / (Total − Pendiente − N/A), la misma fórmula de la planilla</p>
+        </div>
+      </div>
       <div className="kpis">
-        <div className="kpi"><b>{pct(ejecutado)}</b><span>ejecutado ({total.total - total.Pendiente} de {total.total})</span></div>
-        <div className="kpi" style={{ ["--c" as string]: "var(--grn)" }}><b>{pct(aprobado)}</b><span>aprobado sobre lo ejecutable</span></div>
-        <div className="kpi" style={{ ["--c" as string]: "var(--red)" }}><b>{total["Falló"]}</b><span>casos fallidos</span></div>
-        <div className="kpi" style={{ ["--c" as string]: "var(--ind)" }}><b>{nAbiertas}</b><span>observaciones abiertas{abiertas.length ? `: ${abiertas.map((a) => `${a._count} ${a.criticidad.toLowerCase()}`).join(", ")}` : ""}</span></div>
+        <div className="card kpi"><span>Ejecutado</span><b>{pct(ejecutado)}</b><small>{total.total - total.Pendiente} de {total.total} casos</small><div className="barra"><i style={{ width: `${ejecutado * 100}%` }} /></div></div>
+        <div className="card kpi"><span>Aprobado</span><b>{pct(aprobado)}</b><small>{total.Validado} validados sobre lo ejecutable</small><div className="barra"><i style={{ width: `${aprobado * 100}%`, background: "var(--ok)" }} /></div></div>
+        <div className="card kpi"><span>Casos fallidos</span><b style={{ color: "var(--err)" }}>{total["Falló"]}</b><small>{total.Bloqueado} bloqueados · {total.Pendiente} pendientes</small></div>
+        <div className="card kpi"><span>Observaciones abiertas</span><b>{nAbiertas}</b><small>{orden.filter((c) => abiertas.some((a) => a.criticidad === c)).map((c) => `${abiertas.find((a) => a.criticidad === c)!._count} ${c.toLowerCase()}`).join(" · ") || "Ninguna"}</small></div>
       </div>
-      {bloque("Por personería", agrupar(casos, (c) => c.personeria))}
-      {bloque("Por tipo de caso", agrupar(casos, (c) => c.tipo))}
-      {bloque("Por prioridad", agrupar(casos, (c) => c.prioridad))}
-      <div className="grupo">
-        <div className="leg">{SEGMENTOS.map((s) => <span key={s.k}><i style={{ background: s.color }} />{s.k}</span>)}</div>
-        <p className="kv">Aprobado = Validado / (Total − Pendiente − N/A), la misma fórmula de la hoja Resumen.</p>
+      <div className="grupos">
+        {bloque("Por personería", agrupar(casos, (c) => c.personeria))}
+        {bloque("Por tipo de caso", agrupar(casos, (c) => c.tipo))}
+        {bloque("Por prioridad", agrupar(casos, (c) => c.prioridad))}
       </div>
-    </section>
+      <div className="leg card" style={{ marginTop: 16 }}>{SEGMENTOS.map((s) => <span key={s.k}><i style={{ background: s.color }} />{s.k}</span>)}</div>
+    </>
   );
 }

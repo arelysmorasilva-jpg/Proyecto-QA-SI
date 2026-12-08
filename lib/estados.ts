@@ -7,18 +7,46 @@ export const CRITICIDADES = ["CRITICA", "ALTA", "MEDIA", "BAJA"] as const;
 export const TIPOS_REPORTE = ["Bug", "Propuesta de mejora"] as const;
 export const CAUSAS = ["Funcional", "Redacción", "Estilos"] as const;
 export const PRIORIDADES = ["Alta", "Media", "Baja"] as const;
+export const TIPOS_CASO = ["Positivo", "Negativo", "Subsanación"] as const;
+export const PERSONERIAS = ["Común", "Persona física", "Persona jurídica"] as const;
+
+/** Próximo ID de cada serie existente: CO-61 → CO-62, PJ-S07 → PJ-S08. */
+export function proximosIds(codigos: string[]): string[] {
+  const max = new Map<string, { n: number; ancho: number }>();
+  for (const c of codigos) {
+    const m = c.match(/^(.*?)(\d+)$/);
+    if (!m) continue;
+    const prev = max.get(m[1]);
+    const n = Number(m[2]);
+    if (!prev || n > prev.n) max.set(m[1], { n, ancho: m[2].length });
+  }
+  return [...max.entries()].map(([pre, { n, ancho }]) => pre + String(n + 1).padStart(ancho, "0")).sort();
+}
 
 export type EstadoQA = (typeof ESTADOS_QA)[number];
 
-/** Clase CSS del sello de cada estado. */
+/** Clase CSS de la etiqueta de cada estado (QA o DEV). */
 export function claseSello(estado: string): string {
   switch (estado) {
-    case "Validado": return "st v";
-    case "Falló": return "st f";
-    case "Bloqueado": return "st b";
-    case "Revision": return "st r";
-    default: return "st";
+    case "Validado": return "badge v";
+    case "Falló": return "badge f";
+    case "Bloqueado": return "badge b";
+    case "Revision":
+    case "Listo": return "badge r";
+    case "En desarrollo": return "badge b";
+    default: return "badge";
   }
+}
+
+/** Clase CSS del indicador de prioridad. */
+export function clasePrioridad(p: string): string {
+  const k = p.toLowerCase();
+  return "prio" + (k === "alta" || k === "media" || k === "baja" ? ` ${k}` : "");
+}
+
+/** "1. Ingresar…\n2. Elegir…" → ["Ingresar…", "Elegir…"] */
+export function partirPasos(pasos: string | null | undefined): string[] {
+  return (pasos ?? "").split(/\n+/).map((s) => s.replace(/^\s*\d+[.)-]\s*/, "").trim()).filter(Boolean);
 }
 
 /** Normaliza lo que viene de la planilla: "Revisión", "fallo", "na"... */
