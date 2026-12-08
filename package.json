@@ -13,6 +13,7 @@
     "db:migrar": "prisma migrate dev",
     "seed": "tsx --env-file=.env scripts/seed.ts",
     "importar": "tsx --env-file=.env scripts/importar-planilla.ts",
+    "exportar:xlsx": "tsx --env-file=.env scripts/exportar-xlsx.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
