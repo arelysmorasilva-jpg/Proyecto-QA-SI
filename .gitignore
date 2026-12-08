@@ -1,0 +1,28 @@
+# dependencias y build
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# claves: nunca se suben (el repositorio es público)
+.env
+.env.*
+!.env.example
+
+# datos locales: la base tiene datos de trámites
+data/
+*.db
+*.db-journal
+importar/*.xlsx
+
+# sistema
+.DS_Store
+Thumbs.db
+npm-debug.log*
+
+# la propuesta contiene datos internos de la planilla
+mesa-qa-tesi.html
+
+# configuración local de Claude
+.claude/

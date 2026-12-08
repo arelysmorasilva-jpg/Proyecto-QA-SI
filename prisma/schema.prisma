@@ -1,0 +1,110 @@
+// Modelo de datos de la Mesa QA.
+// Los estados se guardan como texto; los valores válidos están en lib/estados.ts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Proyecto {
+  id                Int           @id @default(autoincrement())
+  nombre            String        @unique
+  prefijoTramite    String        @default("PCO")
+  trelloBoard       String?       // shortLink del tablero
+  trelloListaQA     String        @default("Observaciones QA")
+  driveCarpeta      String?       // ID de la carpeta de evidencias
+  ambienteQA        String?
+  casos             Caso[]
+  observaciones     Observacion[]
+  creado            DateTime      @default(now())
+}
+
+model Caso {
+  id             Int          @id @default(autoincrement())
+  proyecto       Proyecto     @relation(fields: [proyectoId], references: [id])
+  proyectoId     Int
+  codigo         String       // CO-01, PJ-N10...
+  personeria     String
+  tipo           String       // Positivo, Negativo, Subsanación
+  rol            String?
+  prioridad      String       // Alta, Media, Baja: obligatoria
+  titulo         String
+  precondiciones String?
+  datosPrueba    String?
+  pasos          String?
+  esperado       String?
+  estadoQA       String       @default("Pendiente") // último resultado
+  ejecuciones    Ejecucion[]
+  observaciones  Observacion[]
+  actualizado    DateTime     @updatedAt
+
+  @@unique([proyectoId, codigo])
+}
+
+model Ejecucion {
+  id         Int         @id @default(autoincrement())
+  caso       Caso        @relation(fields: [casoId], references: [id])
+  casoId     Int
+  estado     String
+  resultado  String?
+  tramite    String?     // PCO-2026-000445
+  ejecutor   String
+  fecha      DateTime    @default(now())
+  evidencias Evidencia[]
+}
+
+model Observacion {
+  id              Int         @id @default(autoincrement())
+  proyecto        Proyecto    @relation(fields: [proyectoId], references: [id])
+  proyectoId      Int
+  numero          Int         // N° de la tabla de observaciones
+  descripcion     String
+  tipoReporte     String      // Bug, Propuesta de mejora
+  causa           String?     // Funcional, Redacción, Estilos
+  criticidad      String      // CRITICA, ALTA, MEDIA, BAJA
+  estadoQA        String      @default("Pendiente")
+  estadoDev       String      @default("Pendiente") // se lee de Trello
+  fechaReporte    DateTime    @default(now())
+  fechaCorreccion DateTime?
+  linkEvidencia   String?
+  obsQA           String?
+  obsDev          String?
+  caso            Caso?       @relation(fields: [casoId], references: [id])
+  casoId          Int?
+  ticket          Ticket?
+  evidencias      Evidencia[]
+
+  @@unique([proyectoId, numero])
+}
+
+model Ticket {
+  id             Int         @id @default(autoincrement())
+  observacion    Observacion @relation(fields: [observacionId], references: [id])
+  observacionId  Int         @unique
+  shortLink      String?     @unique
+  numero         String      // "#428"
+  url            String?
+  listaActual    String?
+  sincronizado   DateTime?
+}
+
+model Evidencia {
+  id            Int          @id @default(autoincrement())
+  nombre        String       // ev_N12_PCO445_documentos.jpg
+  url           String?
+  ejecucion     Ejecucion?   @relation(fields: [ejecucionId], references: [id])
+  ejecucionId   Int?
+  observacion   Observacion? @relation(fields: [observacionId], references: [id])
+  observacionId Int?
+  creado        DateTime     @default(now())
+}
+
+model Usuario {
+  id     Int     @id @default(autoincrement())
+  nombre String  @unique
+  email  String?
+}
