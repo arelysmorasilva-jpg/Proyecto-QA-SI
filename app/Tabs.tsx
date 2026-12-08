@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { IcoCasos, IcoDashboard, IcoEnlace, IcoMas, IcoObs, IcoResumen } from "./Iconos";
 
 const TABS = [
-  { href: "/casos", label: "Casos E2E", icono: <IcoCasos /> },
+  { href: "/casos", label: "Casos de prueba", icono: <IcoCasos /> },
   { href: "/casos/nuevo", label: "Nuevo caso", icono: <IcoMas /> },
   { href: "/observaciones", label: "Observaciones", icono: <IcoObs /> },
   { href: "/resumen", label: "Resumen", icono: <IcoResumen /> },

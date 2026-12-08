@@ -53,7 +53,7 @@ export default async function Casos({ searchParams }: Props) {
     <>
       <div className="cab">
         <div>
-          <h1>Casos E2E</h1>
+          <h1>Casos de prueba</h1>
           <p>{proyecto.nombre} · {cuenta("Todos")} casos</p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

@@ -6,7 +6,7 @@ Aplicación local de QA para los proyectos TESI. Reemplaza la planilla de Drive 
 - **Pasos del trámite TESI**: cada caso tiene su paso (Info general, Paso 1 a 6, Backoffice). El importador lo deduce del ID y el título; Casos se filtra por paso y Resumen muestra el avance de cada paso.
 - **Retests**: al validar o marcar como fallida una observación que estaba en Revisión se suma un retest y se guarda la fecha, igual que en la planilla.
 - **Identidad TESI y tema**: colores y tipografía de TESI San Isidro, enlaces al ambiente QA, backoffice, Trello, planilla y evidencias, y botón de modo claro u oscuro que se recuerda en el navegador.
-- **Casos E2E**: se marca el resultado con un clic, con trámite, ejecutor y evidencia. Cada ejecución queda guardada (los retests no pisan el resultado anterior).
+- **Casos de prueba**: se marca el resultado con un clic, con trámite, ejecutor y evidencia. Cada ejecución queda guardada (los retests no pisan el resultado anterior).
 - **Observaciones**: N° automático, card de Trello creada con la plantilla de QA y link guardado.
 - **Trello**: cada 5 minutos se lee la lista de cada card. El ESTADO DEV sale de esa lista (ver `config/trello.ts`) y, cuando la card llega a una lista "Listo", la observación pasa a **Revision** para el retest. Desarrollo trabaja solo en Trello.
 - **Looker Studio**: la app reescribe la hoja de Google **QA_TESI_Datos** (pestañas Proyectos, Casos, Ejecuciones, Observaciones), que es la fuente del dashboard.
