@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/db";
 import { proyectoActual } from "@/lib/proyecto";
+import Link from "next/link";
+import { PASOS_TESI } from "@/lib/tesi";
 import { agrupar, porcentajes, pct, type Fila } from "@/lib/resumen";
 
 type Props = { searchParams: Promise<{ p?: string }> };
@@ -16,7 +18,7 @@ const SEGMENTOS: { k: keyof Fila; color: string }[] = [
 export default async function Resumen({ searchParams }: Props) {
   const proyecto = await proyectoActual((await searchParams).p);
   if (!proyecto) return <div className="card vacio"><h2>Todavía no hay proyectos cargados</h2></div>;
-  const casos = await prisma.caso.findMany({ where: { proyectoId: proyecto.id }, select: { estadoQA: true, personeria: true, tipo: true, prioridad: true } });
+  const casos = await prisma.caso.findMany({ where: { proyectoId: proyecto.id }, select: { estadoQA: true, paso: true, personeria: true, tipo: true, prioridad: true } });
   const abiertas = await prisma.observacion.groupBy({ by: ["criticidad"], where: { proyectoId: proyecto.id, estadoQA: { notIn: ["Validado", "N/A"] } }, _count: true });
 
   const [total] = agrupar(casos, () => "Total");
@@ -24,6 +26,16 @@ export default async function Resumen({ searchParams }: Props) {
   const { ejecutado, aprobado } = porcentajes(total);
   const nAbiertas = abiertas.reduce((s, a) => s + a._count, 0);
   const orden = ["CRITICA", "ALTA", "MEDIA", "BAJA"];
+  const porPaso = agrupar(casos, (c) => c.paso ?? "ninguno");
+  const sinPaso = porPaso.find((f) => f.grupo === "ninguno")?.total ?? 0;
+  // Verde si todo lo ejecutable está validado; rojo si hay fallos; en curso si arrancó.
+  const estadoPaso = (f?: Fila) => {
+    if (!f) return "";
+    if (f["Falló"] > 0) return "f";
+    const ejecutable = f.total - f["N/A"];
+    if (ejecutable > 0 && f.Validado === ejecutable) return "ok";
+    return f.total - f.Pendiente > 0 ? "prog" : "";
+  };
 
   const bloque = (titulo: string, filas: Fila[]) => (
     <section className="card">
@@ -54,6 +66,21 @@ export default async function Resumen({ searchParams }: Props) {
         <div className="card kpi"><span>Casos fallidos</span><b style={{ color: "var(--err)" }}>{total["Falló"]}</b><small>{total.Bloqueado} bloqueados · {total.Pendiente} pendientes</small></div>
         <div className="card kpi"><span>Observaciones abiertas</span><b>{nAbiertas}</b><small>{orden.filter((c) => abiertas.some((a) => a.criticidad === c)).map((c) => `${abiertas.find((a) => a.criticidad === c)!._count} ${c.toLowerCase()}`).join(" · ") || "Ninguna"}</small></div>
       </div>
+      <section className="card" style={{ marginBottom: 16 }} aria-labelledby="avance-paso">
+        <div className="card-cab"><h2 id="avance-paso">Avance por paso del trámite</h2>{sinPaso > 0 && <Link className="kv" href="/casos?paso=ninguno">{sinPaso} casos sin paso asignado</Link>}</div>
+        <div className="stepper">
+          {PASOS_TESI.map((p) => {
+            const f = porPaso.find((x) => x.grupo === p.clave);
+            return (
+              <Link key={p.clave} href={`/casos?paso=${encodeURIComponent(p.clave)}`} className={`paso ${estadoPaso(f)}`} title={f ? `${f.Validado} validados de ${f.total}` : "Sin casos"}>
+                <span className="c">{p.corto}</span>
+                <span className="nom">{p.nombre}</span>
+                <span className="cnt">{f ? <>{f.Validado}/{f.total}{f["Falló"] > 0 && <> · <b>{f["Falló"]} fallan</b></>}</> : "Sin casos"}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
       <div className="grupos">
         {bloque("Por personería", agrupar(casos, (c) => c.personeria))}
         {bloque("Por tipo de caso", agrupar(casos, (c) => c.tipo))}

@@ -11,6 +11,7 @@ async function main() {
     trelloListaQA: e.PROYECTO_TRELLO_LISTA_QA || "Observaciones QA",
     driveCarpeta: e.PROYECTO_DRIVE_CARPETA_EVIDENCIAS || null,
     ambienteQA: e.PROYECTO_AMBIENTE_QA || null,
+    planillaUrl: e.PROYECTO_PLANILLA_URL || null,
   };
   const p = await prisma.proyecto.upsert({ where: { nombre }, create: { nombre, ...datos }, update: datos });
   if (e.QA_USUARIO_DEFAULT) {

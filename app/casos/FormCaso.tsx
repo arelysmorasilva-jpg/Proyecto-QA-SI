@@ -3,9 +3,10 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { guardarCaso, type EstadoForm } from "./accionesCaso";
 import { PERSONERIAS, PRIORIDADES, TIPOS_CASO } from "@/lib/estados";
+import { PASOS_TESI, etiquetaPaso } from "@/lib/tesi";
 
 type Caso = {
-  id?: number; codigo?: string; titulo?: string; personeria?: string; tipo?: string; rol?: string | null; prioridad?: string;
+  id?: number; codigo?: string; titulo?: string; personeria?: string; tipo?: string; rol?: string | null; paso?: string | null; prioridad?: string;
   precondiciones?: string | null; datosPrueba?: string | null; pasos?: string | null; esperado?: string | null;
 };
 
@@ -54,10 +55,19 @@ export function FormCaso({ proyectoId, caso, sugerencias, roles }: { proyectoId:
             {err("tipo")}
           </div>
         </div>
-        <div className="campo">
-          <label htmlFor="rol">Rol que ejecuta o inicia</label>
-          <input id="rol" name="rol" list="roles" defaultValue={v("rol") ?? ""} placeholder="Iniciador, Profesional, Backoffice…" />
-          <datalist id="roles">{roles.map((r) => <option key={r} value={r} />)}</datalist>
+        <div className="dos">
+          <div className="campo">
+            <label htmlFor="paso">Paso del trámite</label>
+            <select id="paso" name="paso" defaultValue={v("paso") ?? ""}>
+              <option value="">Sin paso asignado</option>
+              {PASOS_TESI.map((p) => <option key={p.clave} value={p.clave}>{etiquetaPaso(p.clave)}</option>)}
+            </select>
+          </div>
+          <div className="campo">
+            <label htmlFor="rol">Rol que ejecuta o inicia</label>
+            <input id="rol" name="rol" list="roles" defaultValue={v("rol") ?? ""} placeholder="Iniciador, Profesional, Backoffice…" />
+            <datalist id="roles">{roles.map((r) => <option key={r} value={r} />)}</datalist>
+          </div>
         </div>
       </div>
 

@@ -5,6 +5,7 @@
 import ExcelJS from "exceljs";
 import { prisma } from "@/lib/db";
 import { normalizarEstado, PRIORIDADES } from "@/lib/estados";
+import { inferirPaso } from "@/lib/tesi";
 
 type Celda = ExcelJS.CellValue;
 
@@ -89,6 +90,7 @@ async function main() {
       const estadoQA = normalizarEstado(estadoTxt);
       const datos = {
         personeria: texto(get(fila, C.pers)) || "Sin dato", tipo: texto(get(fila, C.tipo)) || "Sin dato", rol: texto(get(fila, C.rol)) || null,
+        paso: inferirPaso(codigo, texto(get(fila, C.titulo)), texto(get(fila, C.rol))),
         prioridad, titulo: texto(get(fila, C.titulo)) || codigo, precondiciones: texto(get(fila, C.pre)) || null,
         datosPrueba: texto(get(fila, C.datos)) || null, pasos: texto(get(fila, C.pasos)) || null, esperado: texto(get(fila, C.esp)) || null, estadoQA,
       };

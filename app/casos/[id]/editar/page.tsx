@@ -1,3 +1,4 @@
+import { ROLES_TESI } from "@/lib/tesi";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { FormCaso } from "../../FormCaso";
@@ -17,7 +18,7 @@ export default async function EditarCaso({ params }: Props) {
           <p>{caso.proyecto.nombre} · el estado y el historial de ejecuciones no cambian</p>
         </div>
       </div>
-      <FormCaso proyectoId={caso.proyectoId} caso={caso} sugerencias={[]} roles={roles.map((r) => r.rol!).sort()} />
+      <FormCaso proyectoId={caso.proyectoId} caso={caso} sugerencias={[]} roles={[...new Set([...ROLES_TESI, ...roles.map((r) => r.rol!)])].sort()} />
     </>
   );
 }

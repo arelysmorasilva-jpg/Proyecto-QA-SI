@@ -19,6 +19,7 @@ export async function guardarCaso(_: EstadoForm, f: FormData): Promise<EstadoFor
     personeria: t(f, "personeria"),
     tipo: t(f, "tipo"),
     rol: t(f, "rol") || null,
+    paso: t(f, "paso") || null,
     prioridad: t(f, "prioridad"),
     precondiciones: t(f, "precondiciones") || null,
     datosPrueba: t(f, "datosPrueba") || null,

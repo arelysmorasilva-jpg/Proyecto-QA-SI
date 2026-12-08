@@ -53,7 +53,7 @@ export default async function Observaciones({ searchParams }: Props) {
         ) : (
           <div className="tw">
             <table>
-              <thead><tr><th className="n">N°</th><th>Descripción</th><th>Tipo</th><th>Criticidad</th><th>Estado QA</th><th>Estado DEV</th><th>Trello</th><th></th></tr></thead>
+              <thead><tr><th className="n">N°</th><th>Descripción</th><th>Tipo</th><th>Criticidad</th><th>Estado QA</th><th>Estado DEV</th><th className="n">Retests</th><th>Trello</th><th></th></tr></thead>
               <tbody>
                 {obs.map((o) => (
                   <tr key={o.id}>
@@ -63,6 +63,7 @@ export default async function Observaciones({ searchParams }: Props) {
                     <td><span className={`crit ${o.criticidad}`}>{o.criticidad.charAt(0) + o.criticidad.slice(1).toLowerCase()}</span></td>
                     <td><span className={claseSello(o.estadoQA)}>{o.estadoQA}</span></td>
                     <td><span className={claseSello(o.estadoDev)}>{o.estadoDev}</span>{o.ticket?.listaActual && <div className="kv" style={{ marginTop: 4 }}>{o.ticket.listaActual}</div>}</td>
+                    <td className="n">{o.retests > 0 ? <><b>{o.retests}</b>{o.fechaUltimoRetest && <div className="kv">{o.fechaUltimoRetest.toLocaleDateString("es-AR")}</div>}</> : <span className="kv">—</span>}</td>
                     <td style={{ whiteSpace: "nowrap" }}>{o.ticket ? (o.ticket.url ? <a href={o.ticket.url} target="_blank">{o.ticket.numero}</a> : o.ticket.numero) : <span className="kv">Sin card</span>}</td>
                     <td>
                       {o.estadoQA === "Revision" && (

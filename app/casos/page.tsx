@@ -2,11 +2,12 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { proyectoActual } from "@/lib/proyecto";
 import { claseSello, clasePrioridad, partirPasos } from "@/lib/estados";
+import { PASOS_TESI, etiquetaPaso } from "@/lib/tesi";
 import { IcoBuscar, IcoEditar, IcoMas } from "../Iconos";
 import { FormResultado } from "./FormResultado";
 import { FormReporte } from "./FormReporte";
 
-type Props = { searchParams: Promise<{ p?: string; estado?: string; q?: string; id?: string }> };
+type Props = { searchParams: Promise<{ p?: string; estado?: string; q?: string; id?: string; paso?: string }> };
 
 const FILTROS = ["Todos", "Pendiente", "Falló", "Revision", "Bloqueado", "Validado", "N/A"];
 
@@ -22,11 +23,12 @@ export default async function Casos({ searchParams }: Props) {
       where: {
         proyectoId: proyecto.id,
         ...(estado ? { estadoQA: estado } : {}),
+        ...(sp.paso ? { paso: sp.paso === "ninguno" ? null : sp.paso } : {}),
         ...(q ? { OR: [{ codigo: { contains: q } }, { titulo: { contains: q } }] } : {}),
       },
       orderBy: { id: "asc" },
     }),
-    prisma.caso.groupBy({ by: ["estadoQA"], where: { proyectoId: proyecto.id }, _count: true }),
+    prisma.caso.groupBy({ by: ["estadoQA"], where: { proyectoId: proyecto.id, ...(sp.paso ? { paso: sp.paso === "ninguno" ? null : sp.paso } : {}) }, _count: true }),
   ]);
   const cuenta = (f: string) => (f === "Todos" ? conteo.reduce((s, c) => s + c._count, 0) : conteo.find((c) => c.estadoQA === f)?._count ?? 0);
 
@@ -43,7 +45,7 @@ export default async function Casos({ searchParams }: Props) {
 
   const url = (extra: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
-    for (const [k, v] of Object.entries({ p: sp.p, estado: sp.estado, q: sp.q, ...extra })) if (v) u.set(k, v);
+    for (const [k, v] of Object.entries({ p: sp.p, estado: sp.estado, q: sp.q, paso: sp.paso, ...extra })) if (v) u.set(k, v);
     return `/casos?${u}`;
   };
 
@@ -58,6 +60,7 @@ export default async function Casos({ searchParams }: Props) {
           <form action="/casos" className="buscar" role="search">
             {sp.p && <input type="hidden" name="p" value={sp.p} />}
             {sp.estado && <input type="hidden" name="estado" value={sp.estado} />}
+            {sp.paso && <input type="hidden" name="paso" value={sp.paso} />}
             <IcoBuscar />
             <input type="search" name="q" defaultValue={q} placeholder="Buscar por ID o título" aria-label="Buscar casos" />
           </form>
@@ -76,6 +79,14 @@ export default async function Casos({ searchParams }: Props) {
               ))}
             </nav>
           </div>
+          <nav className="pasos-filtro" aria-label="Filtrar por paso del trámite">
+            <Link href={url({ paso: undefined, id: undefined })} aria-current={!sp.paso}>Todos los pasos</Link>
+            {PASOS_TESI.map((p) => (
+              <Link key={p.clave} href={url({ paso: p.clave, id: undefined })} aria-current={sp.paso === p.clave} title={etiquetaPaso(p.clave)}>
+                {p.clave.startsWith("Paso") ? `${p.clave} · ${p.nombre}` : p.nombre}
+              </Link>
+            ))}
+          </nav>
           <div className="tabla-cab"><span>ID</span><span>Caso</span><span>Prioridad</span><span>Estado QA</span></div>
           <div className="filas">
             {casos.length === 0 && <p className="vacio">Ningún caso coincide con el filtro. Probá con otro estado o buscá por ID.</p>}
@@ -100,6 +111,7 @@ export default async function Casos({ searchParams }: Props) {
               </div>
               <h2>{sel.titulo}</h2>
               <dl className="dl">
+                <dt>Paso</dt><dd>{etiquetaPaso(sel.paso)}</dd>
                 <dt>Personería</dt><dd>{sel.personeria}</dd>
                 <dt>Tipo</dt><dd>{sel.tipo}</dd>
                 <dt>Prioridad</dt><dd><span className={clasePrioridad(sel.prioridad)}>{sel.prioridad}</span></dd>

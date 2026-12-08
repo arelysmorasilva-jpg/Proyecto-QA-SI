@@ -102,7 +102,14 @@ export async function reportarObservacion(_: Resultado | null, f: FormData): Pro
 
 /** QA confirma el retest de una observación. */
 export async function cambiarEstadoObservacion(id: number, estadoQA: string) {
-  await prisma.observacion.update({ where: { id }, data: { estadoQA } });
+  // Retest de QA (regla de Control_Estados_QA): suma 1 retest y guarda la fecha.
+  const o = await prisma.observacion.findUnique({ where: { id } });
+  if (!o) return;
+  const esRetest = o.estadoQA === "Revision" && (estadoQA === "Validado" || estadoQA === "Falló");
+  await prisma.observacion.update({
+    where: { id },
+    data: { estadoQA, ...(esRetest ? { retests: { increment: 1 }, fechaUltimoRetest: new Date() } : {}) },
+  });
   exportarEnSegundoPlano();
   revalidatePath("/observaciones");
 }

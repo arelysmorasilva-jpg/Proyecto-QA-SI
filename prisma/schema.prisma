@@ -18,6 +18,7 @@ model Proyecto {
   trelloListaQA     String        @default("Observaciones QA")
   driveCarpeta      String?       // ID de la carpeta de evidencias
   ambienteQA        String?
+  planillaUrl       String?       // planilla original en Drive
   casos             Caso[]
   observaciones     Observacion[]
   creado            DateTime      @default(now())
@@ -31,6 +32,7 @@ model Caso {
   personeria     String
   tipo           String       // Positivo, Negativo, Subsanación
   rol            String?
+  paso           String?      // paso del trámite TESI que cubre el caso
   prioridad      String       // Alta, Media, Baja: obligatoria
   titulo         String
   precondiciones String?
@@ -70,6 +72,8 @@ model Observacion {
   estadoDev       String      @default("Pendiente") // se lee de Trello
   fechaReporte    DateTime    @default(now())
   fechaCorreccion DateTime?
+  retests         Int         @default(0)   // como CANTIDAD DE RETESTS de la planilla
+  fechaUltimoRetest DateTime?
   linkEvidencia   String?
   obsQA           String?
   obsDev          String?
