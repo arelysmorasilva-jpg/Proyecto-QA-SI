@@ -1,0 +1,50 @@
+const fs=require('fs'),vm=require('vm'),A=require('assert');
+const c=vm.createContext({console:{log(){}},Intl,URL,Date,JSON});
+vm.runInContext(fs.readFileSync(__dirname+'/simulador.js','utf8')+fs.readFileSync(__dirname+'/../Codigo.gs','utf8')+"\nconst FUENTES={x:{nombre:'Planilla X',id:'X',hojas:['Casos E2E','Falta']}};"+';globalThis.X={SIM,instalar,borrarEjemplos,probarTrello,obtenerDatos,obtenerFuente,registrarIngreso,obtenerActividad,cambiarEstado,cambiarTipo,cambiarCriticidad,guardarComentario,crearReporte,vincularCard,sincronizarTrello,leer_}',c);
+const X=c.X,S=X.SIM,P='Permiso de Construcción'; let n=0; const ok=(t,v)=>{A(v,t);n++;console.log('ok',t)}; const falla=(t,f)=>{let e;try{f()}catch(x){e=x}ok(t,!!e);return e.message};
+X.instalar(); const LS=S.libros.S; S.props.TRELLO_KEY='k';S.props.TRELLO_TOKEN='t'; X.probarTrello();
+S.libros.S.getSheetByName('Usuarios').appendRow(['dev@gmail.com','Dev','Desarrollo']);
+const R=(d)=>X.obtenerDatos(P).reportes.find(r=>r.descripcion===d);
+const nuevo={proyecto:P,funcionalidad:'Paso 1',descripcion:'=x falla',tipo:'Bug',criticidad:'Alta'};
+X.crearReporte(nuevo); let r=R('=x falla'),k=S.T.cards[0]; ok('alta: Falló y card en To Do',r.estado==='Falló'&&r.lista==='To Do'&&k.idList==='L1');
+X.sincronizarTrello(); ok('sin mover sigue Falló',R('=x falla').estado==='Falló');
+k.idList='L2';X.sincronizarTrello(); ok('Doing sigue Falló',R('=x falla').estado==='Falló');
+k.idList='L3';X.sincronizarTrello(); r=R('=x falla'); ok('Testing -> Revision con autor',r.estado==='Revision'&&/Desarrollador de ejemplo/.test(r.quien));
+X.cambiarEstado(r.id,'Revision','Falló'); ok('Mesa Falló -> To Do',k.idList==='L1'); X.sincronizarTrello(); ok('no rebota',R('=x falla').estado==='Falló');
+k.idList='L3';X.sincronizarTrello(); k.labels.push(S.T.etiquetas[0]);X.sincronizarTrello(); ok('etiqueta -> Validado en Testing',R('=x falla').estado==='Validado'&&k.idList==='L3');
+k.idList='L4';X.sincronizarTrello(); ok('Done conserva Validado',R('=x falla').estado==='Validado');
+X.cambiarEstado(r.id,'Validado','Falló'); ok('Falló quita etiqueta y vuelve a To Do',k.idList==='L1'&&!k.labels.length);
+X.cambiarEstado(r.id,'Falló','Revision'); ok('Revision -> Testing',k.idList==='L3');
+S.email='dev@gmail.com'; falla('desarrollo no valida',()=>X.cambiarEstado(r.id,'Revision','Validado'));
+S.email='otro@gmail.com'; falla('cuenta no habilitada',()=>X.obtenerDatos(P));
+S.email='qa@ejemplo.com'; X.cambiarEstado(r.id,'Revision','Validado'); ok('Mesa Validado -> etiqueta, sigue en Testing',k.idList==='L3'&&k.labels.length===1);
+{ const l=k.idList, e=k.labels.length; X.cambiarEstado(r.id,'Validado','Bloqueado'); X.sincronizarTrello(); ok('Bloqueado no mueve la card ni se pisa',R('=x falla').estado==='Bloqueado'&&k.idList===l&&k.labels.length===e);
+S.email='dev@gmail.com'; falla('desarrollo no desestima',()=>X.cambiarEstado(r.id,'Bloqueado','Desestimado')); X.cambiarEstado(r.id,'Bloqueado','Pendiente'); S.email='qa@ejemplo.com';
+X.cambiarEstado(r.id,'Pendiente','Desestimado'); X.cambiarEstado(r.id,'Desestimado','Validado'); ok('Validado conserva Testing y etiqueta',k.idList===l&&k.labels.length===1); }
+falla('estado viejo rechazado',()=>X.cambiarEstado(r.id,'Falló','Revision'));
+S.T.falla=true; falla('Trello caído no guarda',()=>X.cambiarEstado(r.id,'Validado','Falló')); ok('estado intacto',R('=x falla').estado==='Validado'); S.T.falla=false;
+S.email='dev@gmail.com'; const m=X.obtenerDatos('Modo oscuro').reportes[0]; X.cambiarEstado(m.id,'Falló','Revision'); const m2=X.obtenerDatos('Modo oscuro').reportes[0]; ok('sin Trello: desarrollo pasa a Revision y queda registrado',m2.estado==='Revision'&&m2.quien==='Dev'&&m2.log[0].antes==='Falló');
+const c2=S.nueva({idList:'L3',name:'z'}); const ej=X.obtenerDatos(P).reportes.find(x=>x.n===1); X.vincularCard(ej.id,c2.shortUrl); ok('vincular toma el estado de la card',X.obtenerDatos(P).reportes.find(x=>x.n===1).estado==='Revision');
+falla('card repetida',()=>X.vincularCard(R('=x falla').id,c2.shortUrl));
+falla('requerimiento rechazado',()=>X.crearReporte({...nuevo,tipo:'Requerimiento'}));
+S.email='qa@ejemplo.com'; { const cx=(o)=>S.nueva({desc:'',closed:false,...o}); cx({idList:'L3',name:'Nuevo paso de firma digital',desc:'Funcionalidad: Firma\nx'}); cx({idList:'L3',name:'[Bug #9] No abre'}); cx({idList:'L1',name:'En To Do'}); cx({idList:'L3',name:'Aprobada',labels:[S.T.etiquetas[0]]}); cx({idList:'L3',name:'Archivada',closed:true});
+const antes=X.obtenerDatos(P).reportes.length; const m=X.sincronizarTrello(); const N=X.obtenerDatos(P).reportes; const q=N.find(x=>x.descripcion==='Nuevo paso de firma digital');
+ok('Testing sin cargar entra como Requerimiento en Revision',q&&q.tipo==='Requerimiento'&&q.estado==='Revision'&&q.funcionalidad==='Firma'&&q.link.includes('trello.com/c/')); ok('un [Bug] entra como Bug',N.find(x=>/No abre/.test(x.descripcion)).tipo==='Bug');
+ok('solo Testing, sin aprobar ni archivadas',N.length===antes+2&&/2 cards nuevas/.test(m)); X.sincronizarTrello(); ok('no se duplica',X.obtenerDatos(P).reportes.length===antes+2);
+X.cambiarEstado(q.id,'Revision','Validado'); ok('el requerimiento se valida con etiqueta',S.T.cards.find(x=>x.name==='Nuevo paso de firma digital').labels.length===1);
+const h=S.libros.S.getSheetByName('Reportes'); h.appendRow(['',P,'','Paso 5','Falla cargada en la hoja','','','','','alta','Bug']); h.appendRow(['','Modo oscuro','','Sidebar','Mejora cargada','','','','','Baja','Mejora']); h.appendRow(['',P,'','','incompleta','','','','','Baja','Bug']); X.sincronizarTrello();
+const z=X.obtenerDatos(P).reportes.find(x=>x.descripcion==='Falla cargada en la hoja'); ok('la carga en la hoja se completa y crea su card',z&&z.estado==='Falló'&&z.criticidad==='Alta'&&/^#/.test(z.card)&&z.n>0); ok('sin Trello también',X.obtenerDatos('Modo oscuro').reportes.some(x=>x.descripcion==='Mejora cargada'&&!x.card)); h.f.pop(); }
+X.cambiarTipo(r.id,'Mejora'); ok('tipo',R('=x falla').tipo==='Mejora');
+X.cambiarCriticidad(r.id,'Crítica'); ok('criticidad',R('=x falla').criticidad==='Crítica');
+S.email='qa@ejemplo.com'; X.guardarComentario(r.id,'','=hola'); let k1=R('=x falla').comentarios[0]; ok('QA comenta',k1.texto==='=hola'&&k1.mio);
+X.guardarComentario(r.id,k1.id,'editado'); k1=R('=x falla').comentarios[0]; ok('edita el propio',k1.texto==='editado'&&k1.editado);
+S.email='dev@gmail.com'; X.guardarComentario(r.id,'','desde dev'); ok('dev comenta',R('=x falla').comentarios.length===2); falla('no edita el ajeno',()=>X.guardarComentario(r.id,k1.id,'x')); S.email='qa@ejemplo.com';
+const hs=S.libros.S.getSheets(); hs.splice(hs.findIndex(h=>h._n==='Comentarios'),1); ok('crea la pestaña si falta',R('=x falla').comentarios.length===0);
+falla('planilla sin acceso',()=>X.obtenerFuente('x')); falla('fuente no válida',()=>X.obtenerFuente('constructor'));
+S.libros.X=S.g.SpreadsheetApp.create(); { const h=S.libros.X.insertSheet('Casos E2E'); h.f.push(['A','B'],[vm.runInContext("new Date('2026-12-22T12:00:00-03:00')",c),5]); S.libros.X=S.libros.S; S.libros.S=LS; S.libros.X=S.libros.X; }
+const fu=X.obtenerFuente('x'); ok('fuente con fecha en serie',fu['Casos E2E'][1][0]===46378.5&&fu['Casos E2E'][1][1]===5&&!('Falta' in fu));
+ok('ingreso',X.registrarIngreso('Ingresó')); ok('recarga no se repite',!X.registrarIngreso('Ingresó'));
+const ac=X.obtenerActividad(),yo=ac.personas[0]; ok('actividad',yo.ingresos===1&&yo.cambios>=5&&ac.eventos.some(e=>/^Pasó el N° /.test(e.texto)&&e.email==='qa@ejemplo.com')&&ac.eventos.some(e=>e.rol==='Automático'));
+S.email='dev@gmail.com'; ok('desarrollo ingresa',X.registrarIngreso('Ingresó')); falla('desarrollo no ve actividad',()=>X.obtenerActividad()); S.email='qa@ejemplo.com';
+{ const a=X.leer_('Reportes').length, e=X.leer_('Reportes').filter(x=>/^EJEMPLO:/.test(x['Descripción'])).length; X.borrarEjemplos(); ok('borra ejemplos',e===3&&X.leer_('Reportes').length===a-3); }
+console.log(n+' pruebas');
